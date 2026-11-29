@@ -7,6 +7,8 @@ in **ARC Raiders**.
   <img src="assets/screen.png" width="450"/>
 </p>
 
+### [DOWNLOAD HERE](https://github.com/otacoo/arc-timers/releases/latest)
+
 It reads the official map conditions feed:
 
 `https://arcraiders.com/external-api/map-conditions`
