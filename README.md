@@ -65,9 +65,8 @@ If several alerts are due at once, they are shown one after another.
 ## Notifications over games
 
 The bubble is a topmost, non-activating window, so it does not take keyboard
-focus. Exclusive fullscreen games can still cover topmost windows; borderless
-windowed mode is recommended if you want to see alerts while playing. Unlike
-Windows toast notifications, it is not affected by Focus Assist.
+focus.\
+Unlike Windows toast notifications, it is not affected by Focus Assist.
 
 ## Data and logs
 
