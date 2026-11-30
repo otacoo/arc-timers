@@ -709,6 +709,8 @@ namespace ArcTimers
         private void UpdateCountdowns()
         {
             DateTime now = DateTime.UtcNow;
+            var changed = new List<KeyValuePair<ListViewItem, string>>();
+
             foreach (ListViewItem item in _upcomingList.Items)
             {
                 var condition = item.Tag as MapCondition;
@@ -717,7 +719,29 @@ namespace ArcTimers
                     continue;
                 }
 
-                item.SubItems[1].Text = Ui.InText(condition, now);
+                string text = Ui.InText(condition, now);
+                if (!string.Equals(item.SubItems[1].Text, text, StringComparison.Ordinal))
+                {
+                    changed.Add(new KeyValuePair<ListViewItem, string>(item, text));
+                }
+            }
+
+            if (changed.Count == 0)
+            {
+                return;
+            }
+
+            _upcomingList.BeginUpdate();
+            try
+            {
+                foreach (var update in changed)
+                {
+                    update.Key.SubItems[1].Text = update.Value;
+                }
+            }
+            finally
+            {
+                _upcomingList.EndUpdate();
             }
         }
 

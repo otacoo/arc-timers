@@ -251,6 +251,16 @@ namespace ArcTimers
 
     internal sealed class DoubleBufferedListView : ListView
     {
+        private const int LvmSetExtendedListViewStyle = 0x1036;
+        private const int LvsExDoubleBuffer = 0x00010000;
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(
+            IntPtr hWnd,
+            int message,
+            IntPtr wParam,
+            IntPtr lParam);
+
         public DoubleBufferedListView()
         {
             DoubleBuffered = true;
@@ -259,6 +269,23 @@ namespace ArcTimers
                 | ControlStyles.AllPaintingInWmPaint,
                 true);
             UpdateStyles();
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            try
+            {
+                SendMessage(
+                    Handle,
+                    LvmSetExtendedListViewStyle,
+                    (IntPtr)LvsExDoubleBuffer,
+                    (IntPtr)LvsExDoubleBuffer);
+            }
+            catch
+            {
+                // Native double buffering is an optional polish.
+            }
         }
     }
 
@@ -411,13 +438,13 @@ namespace ArcTimers
                 TextRenderer.DrawText(
                     e.Graphics,
                     e.SubItem.Text,
-                    e.SubItem.Font,
+                    e.Item.Font,
                     new Rectangle(
                         e.Bounds.Left + 8,
                         e.Bounds.Top,
                         Math.Max(0, e.Bounds.Width - 12),
                         e.Bounds.Height),
-                    e.SubItem.ForeColor,
+                    e.Item.ForeColor,
                     TextFormatFlags.Left
                     | TextFormatFlags.VerticalCenter
                     | TextFormatFlags.EndEllipsis
