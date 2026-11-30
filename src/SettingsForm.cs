@@ -268,7 +268,7 @@ namespace ArcTimers
             _rulesList.Columns.Add("Event", 200);
             _rulesList.Columns.Add("Map", 220);
             _rulesList.Columns.Add("Notify before", 200);
-            Ui.ThemeListView(_rulesList);
+            Ui.ThemeListView(_rulesList, true);
             _rulesList.SelectedIndexChanged += (sender, args) => UpdateRuleButtons();
             _rulesList.DoubleClick += (sender, args) => EditSelectedRule();
 
@@ -380,7 +380,7 @@ namespace ArcTimers
                 Dock = DockStyle.Fill,
                 View = View.Details,
                 FullRowSelect = true,
-                HideSelection = false,
+                HideSelection = true,
                 MultiSelect = false,
                 HeaderStyle = ColumnHeaderStyle.Nonclickable,
                 BorderStyle = BorderStyle.None,
@@ -395,7 +395,7 @@ namespace ArcTimers
             list.Columns.Add("Map", 200);
             list.Columns.Add("Event", 230);
             list.Columns.Add("Type", 65);
-            Ui.ThemeListView(list);
+            Ui.ThemeListView(list, false);
             list.Resize += (sender, args) => FitUpcomingColumns();
             list.DoubleClick += (sender, args) => CreateRuleFromSelectedEvent();
             return list;
@@ -426,7 +426,7 @@ namespace ArcTimers
                 Margin = Padding.Empty
             };
 
-            Label version = Ui.Label("v1.1 - unofficial fan tool", Theme.Small, Theme.Muted);
+            Label version = Ui.Label("v1.1.1 - unofficial fan tool", Theme.Small, Theme.Muted);
             version.Margin = new Padding(0, 0, 12, 0);
 
             LinkLabel githubLink = Ui.Link("GitHub repo");
@@ -533,8 +533,8 @@ namespace ArcTimers
                 return;
             }
 
-            int start = Math.Max(96, (int)(width * 0.14));
-            int inColumn = Math.Max(76, (int)(width * 0.10));
+            int start = Math.Max(100, (int)(width * 0.14));
+            int inColumn = Math.Max(96, (int)(width * 0.12));
             int type = Math.Max(62, (int)(width * 0.09));
             int rest = Math.Max(220, width - start - inColumn - type);
             int map = (int)(rest * 0.44);
@@ -672,10 +672,17 @@ namespace ArcTimers
                     item.SubItems.Add(condition.ConditionName);
                     item.SubItems.Add(Ui.SeverityText(condition.Severity));
 
-                    if (AlertEngine.IsCovered(condition, _app.Settings.Rules))
+                    bool matched = AlertEngine.IsCovered(condition, _app.Settings.Rules);
+                    Font rowFont = matched ? Theme.BodyBold : Theme.Body;
+                    Color rowColor = matched ? Theme.MatchText : Theme.Text;
+                    item.Font = rowFont;
+                    item.ForeColor = rowColor;
+                    item.UseItemStyleForSubItems = true;
+
+                    foreach (ListViewItem.ListViewSubItem subItem in item.SubItems)
                     {
-                        item.Font = Theme.BodyBold;
-                        item.ForeColor = Theme.MatchText;
+                        subItem.Font = rowFont;
+                        subItem.ForeColor = rowColor;
                     }
 
                     item.Tag = condition;

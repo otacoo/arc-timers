@@ -378,7 +378,7 @@ namespace ArcTimers
             return link;
         }
 
-        public static void ThemeListView(DoubleBufferedListView list)
+        public static void ThemeListView(DoubleBufferedListView list, bool customRows)
         {
             if (list == null)
             {
@@ -416,40 +416,50 @@ namespace ArcTimers
                 }
             };
 
-            list.DrawItem += (sender, e) =>
+            if (customRows)
             {
-                e.DrawDefault = false;
-                bool selected = e.Item.Selected;
-                using (var background = new SolidBrush(selected ? Theme.Highlight : Theme.Surface))
+                list.DrawItem += (sender, e) =>
                 {
-                    e.Graphics.FillRectangle(background, e.Bounds);
-                }
-            };
+                    e.DrawDefault = false;
+                    bool selected = e.Item.Selected;
+                    using (var background = new SolidBrush(selected ? Theme.Highlight : Theme.Surface))
+                    {
+                        e.Graphics.FillRectangle(background, e.Bounds);
+                    }
+                };
 
-            list.DrawSubItem += (sender, e) =>
+                list.DrawSubItem += (sender, e) =>
+                {
+                    e.DrawDefault = false;
+                    bool selected = e.Item.Selected;
+                    using (var background = new SolidBrush(selected ? Theme.Highlight : Theme.Surface))
+                    {
+                        e.Graphics.FillRectangle(background, e.Bounds);
+                    }
+
+                    TextRenderer.DrawText(
+                        e.Graphics,
+                        e.SubItem.Text,
+                        e.Item.Font,
+                        new Rectangle(
+                            e.Bounds.Left + 8,
+                            e.Bounds.Top,
+                            Math.Max(0, e.Bounds.Width - 12),
+                            e.Bounds.Height),
+                        e.Item.ForeColor,
+                        TextFormatFlags.Left
+                        | TextFormatFlags.VerticalCenter
+                        | TextFormatFlags.EndEllipsis
+                        | TextFormatFlags.NoPrefix);
+                };
+            }
+            else
             {
-                e.DrawDefault = false;
-                bool selected = e.Item.Selected;
-                using (var background = new SolidBrush(selected ? Theme.Highlight : Theme.Surface))
-                {
-                    e.Graphics.FillRectangle(background, e.Bounds);
-                }
-
-                TextRenderer.DrawText(
-                    e.Graphics,
-                    e.SubItem.Text,
-                    e.Item.Font,
-                    new Rectangle(
-                        e.Bounds.Left + 8,
-                        e.Bounds.Top,
-                        Math.Max(0, e.Bounds.Width - 12),
-                        e.Bounds.Height),
-                    e.Item.ForeColor,
-                    TextFormatFlags.Left
-                    | TextFormatFlags.VerticalCenter
-                    | TextFormatFlags.EndEllipsis
-                    | TextFormatFlags.NoPrefix);
-            };
+                // Let the native ListView draw rows. The custom header and native
+                // double buffering give us theming without partial-row repaint glitches.
+                list.DrawItem += (sender, e) => { e.DrawDefault = true; };
+                list.DrawSubItem += (sender, e) => { e.DrawDefault = true; };
+            }
 
             ApplyExplorerTheme(list);
         }
