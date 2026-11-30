@@ -426,7 +426,7 @@ namespace ArcTimers
                 Margin = Padding.Empty
             };
 
-            Label version = Ui.Label("v1.0 - unofficial fan tool", Theme.Small, Theme.Muted);
+            Label version = Ui.Label("v1.1 - unofficial fan tool", Theme.Small, Theme.Muted);
             version.Margin = new Padding(0, 0, 12, 0);
 
             LinkLabel githubLink = Ui.Link("GitHub repo");
