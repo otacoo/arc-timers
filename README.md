@@ -5,6 +5,8 @@ in **ARC Raiders**.
 
 <p align="center">
   <img src="assets/screen.png" width="450"/>
+  <br>
+  <img src="assets/notification.png" width="450"/>
 </p>
 
 ### [DOWNLOAD HERE](https://github.com/otacoo/arc-timers/releases/latest)
